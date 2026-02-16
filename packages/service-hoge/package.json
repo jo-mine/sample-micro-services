@@ -1,14 +1,23 @@
 {
-  "version": "0.0.2",
+  "version": "0.0.3",
   "name": "@jo-mine/sample-micro-services-hoge",
   "main": "dist/index.js",
   "module": "dist/index.js",
   "type": "module",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "clean": "rm -rf dist",
     "build:types": "tsc --declaration --emitDeclarationOnly index.ts --outDir ./dist",
-    "build": "bun run clean && npm run build:types && bun build index.ts --outdir=dist"
+    "build": "bun run clean && npm run build:types && bun build index.ts --outdir=dist --format=esm"
   },
   "devDependencies": {
     "@types/bun": "latest"
