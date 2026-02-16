@@ -1,0 +1,77 @@
+name: Publish packages (bun → GitHub Packages)
+
+on:
+  push:
+    branches: [ release ]
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: publish-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install bun
+        run: |
+          curl -fsSL https://bun.sh/install | bash
+          echo "$HOME/.bun/bin" >> $GITHUB_PATH
+
+      - name: Verify bun
+        run: bun --version
+
+      - name: Install workspace dependencies (bun)
+        run: bun install
+
+      - name: Build workspaces (bun)
+        run: bun run build
+
+      - name: Configure npm for GitHub Packages
+        run: |
+          cat > ~/.npmrc <<'NPMRC'
+          registry=https://npm.pkg.github.com/
+          //npm.pkg.github.com/:_authToken=${{ secrets.GITHUB_TOKEN }}
+          always-auth=true
+          NPMRC
+
+      - name: Publish packages (skip when same version exists)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          echo "Searching for packages in ./packages"
+
+          publish_count=0
+          for pkgdir in packages/*; do
+            pkgjson="$pkgdir/package.json"
+            if [ ! -f "$pkgjson" ]; then
+              echo "- $pkgdir: no package.json, skipping"
+              continue
+            fi
+
+            name=$(node -pe "require('./$pkgjson').name")
+            version=$(node -pe "require('./$pkgjson').version || ''")
+
+            if [ -z "$version" ]; then
+              echo "- $name: no version field, skipping"
+              continue
+            fi
+
+            echo "- Checking $name@$version"
+            if npm view "$name@$version" version --registry https://npm.pkg.github.com >/dev/null 2>&1; then
+              echo "  → already published: skipping"
+              continue
+            fi
+
+            echo "  → publishing $name@$version to GitHub Packages"
+            (cd "$pkgdir" && npm publish --registry https://npm.pkg.github.com) && publish_count=$((publish_count+1))
+          done
+
+          echo "Done — published $publish_count package(s)"

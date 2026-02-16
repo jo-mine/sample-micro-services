@@ -1,4 +1,5 @@
 {
+  "version": "0.0.1",
   "name": "@jo-mine/sample-micro-services-hoge",
   "module": "dist/index.js",
   "type": "module",
