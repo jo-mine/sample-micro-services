@@ -1,0 +1,13 @@
+version: "3.8"
+services:
+  app:
+    build:
+      context: dockerfile
+      dockerfile: app.Dockerfile
+    image: sample-micro-services-app-image
+    container_name: sample-micro-services-app-container
+    volumes:
+      - .:/app:cached
+    # command: bun run dev
+    tty: true
+    entrypoint: /bin/sh

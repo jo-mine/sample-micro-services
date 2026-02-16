@@ -1,0 +1,17 @@
+{
+  "name": "@jo-mine/sample-micro-services-hoge",
+  "module": "dist/index.js",
+  "type": "module",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "clean": "rm -rf dist",
+    "build:types": "tsc --declaration --emitDeclarationOnly index.ts --outDir ./dist",
+    "build": "bun run clean && npm run build:types && bun build index.ts --outdir=dist"
+  },
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}
